@@ -1,0 +1,101 @@
+﻿@model JobSeekersSearchViewModel
+@{
+    ViewData["Title"] = "الباحثون عن وظائف";
+    var total = Model.Results.Count;
+}
+<div class="page-header">
+    <h1>الباحثون عن وظائف</h1>
+    <p class="lead">تصفح الباحثين عن وظائف وتواصل مباشرة مع من يلبي متطلبات فرصتك.</p>
+</div>
+
+<form method="get" asp-controller="JobSeekers" asp-action="Index">
+    <div class="filter-panel">
+        <div class="filter-row">
+            <div class="form-group f-keyword">
+                <label class="form-label" for="Keyword">بحث</label>
+                <input id="Keyword" class="form-control" name="Keyword" value="@Model.Keyword" placeholder="المسمى الوظيفي، المهارات..." />
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="JobCategoryId">التصنيف</label>
+                <select id="JobCategoryId" class="form-select" name="JobCategoryId">
+                    <option value="">كل التصنيفات</option>
+                    @foreach (var item in Model.JobCategories)
+                    {
+                        var selected = Model.JobCategoryId.HasValue && Model.JobCategoryId.Value.ToString() == item.Value;
+                        <option value="@item.Value" selected="@selected">@item.Text</option>
+                    }
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="CityId">المدينة</label>
+                <select id="CityId" class="form-select" name="CityId">
+                    <option value="">كل المدن</option>
+                    @foreach (var item in Model.Cities)
+                    {
+                        var selected = Model.CityId.HasValue && Model.CityId.Value.ToString() == item.Value;
+                        <option value="@item.Value" selected="@selected">@item.Text</option>
+                    }
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="WorkType">نوع العمل</label>
+                <select id="WorkType" class="form-select" name="WorkType">
+                    <option value="">الكل</option>
+                    <option value="@((int)WorkType.FullTime)" selected="@(Model.WorkType == WorkType.FullTime)">دوام كامل</option>
+                    <option value="@((int)WorkType.PartTime)" selected="@(Model.WorkType == WorkType.PartTime)">دوام جزئي</option>
+                    <option value="@((int)WorkType.Contract)" selected="@(Model.WorkType == WorkType.Contract)">عقد</option>
+                    <option value="@((int)WorkType.Remote)" selected="@(Model.WorkType == WorkType.Remote)">عن بُعد</option>
+                    <option value="@((int)WorkType.Internship)" selected="@(Model.WorkType == WorkType.Internship)">تدريب</option>
+                </select>
+            </div>
+            <div class="filter-actions">
+                <select class="form-select" name="MaxExperienceYears" aria-label="الحد الأقصى للخبرة">
+                    <option value="">خبرة (الحد الأقصى)</option>
+                    @{
+                        var experienceOptions = new[] { 0, 1, 2, 3, 5, 8, 10, 15, 20 };
+                        foreach (var exp in experienceOptions)
+                        {
+                            var selected = Model.MaxExperienceYears == exp;
+                            <option value="@exp" selected="@selected">@exp سنة</option>
+                        }
+                    }
+                </select>
+                <button class="btn btn-primary" type="submit">
+                    @Html.Raw(Icons.Get("search"))
+                    <span>بحث</span>
+                </button>
+                <a class="btn" asp-controller="JobSeekers" asp-action="Index">إعادة تعيين</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="action-bar">
+    <p class="text-muted mb-0">@total نتيجة</p>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a class="btn btn-accent" asp-controller="JobSeekers" asp-action="Create">
+            @Html.Raw(Icons.Get("plus"))
+            <span>إضافة منشور</span>
+        </a>
+    }
+</div>
+
+@if (total == 0)
+{
+    <div class="empty-state">
+        <div class="empty-icon">@Html.Raw(Icons.Get("briefcase"))</div>
+        <h3>لا توجد نتائج مطابقة</h3>
+        <p>لا توجد وظائف منشورة حاليًا ضمن هذه المعايير. جرّب تعديل عوامل البحث أو عد لاحقًا.</p>
+        <a class="btn btn-primary" asp-controller="JobSeekers" asp-action="Index">عرض كل النتائج</a>
+    </div>
+}
+else
+{
+    <div class="cards-grid">
+        @foreach (var post in Model.Results)
+        {
+            @await Html.PartialAsync("_JobSeekerCard", post)
+        }
+    </div>
+}

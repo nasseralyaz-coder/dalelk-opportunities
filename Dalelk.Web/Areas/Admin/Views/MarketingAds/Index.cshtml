@@ -1,0 +1,104 @@
+﻿@model List<MarketingAd>
+@{
+    ViewData["Title"] = "الإعلانات التسويقية";
+    var selectedStatus = ViewData["SelectedStatus"] as MarketingAdStatus?;
+    var keyword = ViewData["Keyword"] as string;
+}
+<div class="action-bar">
+    <p class="text-muted mb-0">@Model.Count إعلان</p>
+    <a class="btn btn-accent" asp-area="Admin" asp-controller="MarketingAds" asp-action="Create">
+        @Html.Raw(Icons.Get("plus"))
+        <span>إعلان جديد</span>
+    </a>
+</div>
+
+<form method="get" asp-area="Admin" asp-controller="MarketingAds" asp-action="Index">
+    <div class="admin-filter">
+        <div class="form-group f-select">
+            <label class="form-label" for="status">الحالة</label>
+            <select id="status" class="form-select" name="status">
+                <option value="">كل الحالات</option>
+                <option value="0" selected="@(selectedStatus == MarketingAdStatus.Draft)">مسودة</option>
+                <option value="1" selected="@(selectedStatus == MarketingAdStatus.Active)">نشط</option>
+                <option value="2" selected="@(selectedStatus == MarketingAdStatus.Inactive)">متوقف</option>
+                <option value="3" selected="@(selectedStatus == MarketingAdStatus.Expired)">منتهي</option>
+            </select>
+        </div>
+        <div class="form-group f-search">
+            <label class="form-label" for="keyword">بحث</label>
+            <input id="keyword" class="form-control" name="keyword" value="@keyword" placeholder="العنوان، الشركة، الوصف..." />
+        </div>
+        <button class="btn btn-primary" type="submit">
+            @Html.Raw(Icons.Get("search"))
+            <span>بحث</span>
+        </button>
+        <a class="btn" asp-area="Admin" asp-controller="MarketingAds" asp-action="Index">إعادة تعيين</a>
+    </div>
+</form>
+
+@if (Model.Count == 0)
+{
+    <div class="empty-state">
+        <div class="empty-icon">@Html.Raw(Icons.Get("megaphone"))</div>
+        <h3>لا توجد إعلانات</h3>
+        <p>لا توجد نتائج ضمن هذه المعايير.</p>
+    </div>
+}
+else
+{
+    <div class="table-scroll">
+        <table class="table admin-table">
+            <thead>
+                <tr>
+                    <th>الإعلان</th>
+                    <th>الشركة</th>
+                    <th>التصنيف</th>
+                    <th>المدينة</th>
+                    <th>الحالة</th>
+                    <th>الفترة</th>
+                    <th>إجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var ad in Model)
+                {
+                    <tr>
+                        <td class="row-title">@ad.Title</td>
+                        <td>@ad.CompanyName</td>
+                        <td>@(ad.MarketingCategory?.Name ?? "—")</td>
+                        <td>@(ad.City?.Name ?? "—")</td>
+                        <td>@await Html.PartialAsync("_MarketingAdStatusBadge", ad.Status)</td>
+                        <td class="td-date">@UiText.FormatDate(ad.StartDate) ← @UiText.FormatDate(ad.EndDate)</td>
+                        <td>
+                            <div class="table-actions">
+                                <a class="btn btn-sm btn-outline-primary" asp-area="Admin" asp-controller="MarketingAds" asp-action="Details" asp-route-id="@ad.Id">
+                                    @Html.Raw(Icons.Get("eye"))
+                                    <span>عرض</span>
+                                </a>
+                                <a class="btn btn-sm btn-outline-primary" asp-area="Admin" asp-controller="MarketingAds" asp-action="Edit" asp-route-id="@ad.Id">تعديل</a>
+                                @if (ad.Status == MarketingAdStatus.Active)
+                                {
+                                    <form method="post" asp-area="Admin" asp-controller="MarketingAds" asp-action="Deactivate" asp-route-id="@ad.Id" data-confirm="هل أنت متأكد من إيقاف هذا الإعلان؟">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">إيقاف</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form method="post" asp-area="Admin" asp-controller="MarketingAds" asp-action="Activate" asp-route-id="@ad.Id" data-confirm="هل أنت متأكد من تفعيل هذا الإعلان؟">
+                                        <button type="submit" class="btn btn-sm btn-outline-success">تفعيل</button>
+                                    </form>
+                                }
+                                <form method="post" asp-area="Admin" asp-controller="MarketingAds" asp-action="Delete" asp-route-id="@ad.Id" data-confirm="هل أنت متأكد من حذف هذا الإعلان؟">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        @Html.Raw(Icons.Get("trash"))
+                                        <span>حذف</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

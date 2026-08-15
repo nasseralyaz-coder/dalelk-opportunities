@@ -1,0 +1,115 @@
+@model EmployeeRequestFormViewModel
+@{
+    ViewData["Title"] = "تعديل طلب";
+}
+<div class="action-bar">
+    <a class="btn" asp-area="Admin" asp-controller="EmployeeRequests" asp-action="Details" asp-route-id="@Model.Id">
+        @Html.Raw(Icons.Get("arrow"))
+        <span>عودة إلى التفاصيل</span>
+    </a>
+</div>
+
+<form method="post" asp-area="Admin" asp-controller="EmployeeRequests" asp-action="Edit" asp-route-id="@Model.Id" enctype="multipart/form-data" class="form-card" novalidate>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+    <div class="form-grid">
+        <div class="form-group span-2">
+            <label class="form-label" asp-for="Title">عنوان الطلب</label>
+            <input asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title" class="field-error"></span>
+        </div>
+
+        <div class="form-group span-2">
+            <label class="form-label" asp-for="OrganizationName">اسم الجهة أو الشخص</label>
+            <input asp-for="OrganizationName" class="form-control" />
+            <span asp-validation-for="OrganizationName" class="field-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" asp-for="JobCategoryId">التصنيف الوظيفي</label>
+            <select asp-for="JobCategoryId" asp-items="Model.JobCategories" class="form-select">
+                <option value="">اختر التصنيف</option>
+            </select>
+            <span asp-validation-for="JobCategoryId" class="field-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" asp-for="CityId">المدينة</label>
+            <select asp-for="CityId" asp-items="Model.Cities" class="form-select">
+                <option value="">اختر المدينة</option>
+            </select>
+            <span asp-validation-for="CityId" class="field-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" asp-for="WorkType">نوع العمل</label>
+            <select asp-for="WorkType" class="form-select">
+                <option value="@((int)WorkType.FullTime)">دوام كامل</option>
+                <option value="@((int)WorkType.PartTime)">دوام جزئي</option>
+                <option value="@((int)WorkType.Contract)">عقد</option>
+                <option value="@((int)WorkType.Remote)">عن بُعد</option>
+                <option value="@((int)WorkType.Internship)">تدريب</option>
+            </select>
+            <span asp-validation-for="WorkType" class="field-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" asp-for="Salary">الراتب (اختياري)</label>
+            <input asp-for="Salary" class="form-control" type="number" min="0" step="any" />
+            <span asp-validation-for="Salary" class="field-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" asp-for="Status">الحالة</label>
+            <select asp-for="Status" class="form-select">
+                <option value="@((int)PostStatus.Pending)">قيد المراجعة</option>
+                <option value="@((int)PostStatus.Approved)">منشور</option>
+                <option value="@((int)PostStatus.Rejected)">مرفوض</option>
+                <option value="@((int)PostStatus.Expired)">منتهي</option>
+            </select>
+            <span asp-validation-for="Status" class="field-error"></span>
+        </div>
+
+        <div class="form-group span-2">
+            <label class="form-label" asp-for="ContactPhone">رقم التواصل</label>
+            <input asp-for="ContactPhone" class="form-control" type="tel" dir="ltr" />
+            <span asp-validation-for="ContactPhone" class="field-error"></span>
+        </div>
+
+        <div class="form-group span-2">
+            <label class="form-label" asp-for="Description">وصف الوظيفة</label>
+            <textarea asp-for="Description" class="form-control" rows="5"></textarea>
+            <span asp-validation-for="Description" class="field-error"></span>
+        </div>
+
+        <div class="form-group span-2">
+            <label class="form-label" asp-for="Requirements">متطلبات الوظيفة</label>
+            <textarea asp-for="Requirements" class="form-control" rows="5"></textarea>
+            <span asp-validation-for="Requirements" class="field-error"></span>
+        </div>
+
+        <div class="form-group span-2">
+            <label class="form-label" asp-for="Image">تغيير الصورة (اختياري)</label>
+            <input asp-for="Image" type="file" accept="image/*" class="form-control" data-preview-target="#imagePreview" />
+            <span asp-validation-for="Image" class="field-error"></span>
+            @if (!string.IsNullOrEmpty(Model.ImageUrl))
+            {
+                <div id="imagePreview" class="image-preview">
+                    <img src="@Model.ImageUrl" alt="الصورة الحالية" />
+                </div>
+            }
+            else
+            {
+                <div id="imagePreview" class="image-preview" style="display: none;"></div>
+            }
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+            @Html.Raw(Icons.Get("check"))
+            <span>حفظ التعديلات</span>
+        </button>
+        <a class="btn" asp-area="Admin" asp-controller="EmployeeRequests" asp-action="Details" asp-route-id="@Model.Id">إلغاء</a>
+    </div>
+</form>

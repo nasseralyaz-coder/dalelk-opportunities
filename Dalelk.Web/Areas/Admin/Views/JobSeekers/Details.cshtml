@@ -1,0 +1,114 @@
+﻿@model JobSeekerPost
+@{
+    ViewData["Title"] = $"مراجعة منشور — {Model.JobTitle}";
+}
+<div class="action-bar">
+    <a class="btn" asp-area="Admin" asp-controller="JobSeekers" asp-action="Index">
+        @Html.Raw(Icons.Get("arrow"))
+        <span>عودة إلى القائمة</span>
+    </a>
+    <div class="form-actions" style="margin-bottom: 0;">
+        <a class="btn btn-outline-primary" asp-area="Admin" asp-controller="JobSeekers" asp-action="Edit" asp-route-id="@Model.Id">تعديل</a>
+        @if (Model.Status == PostStatus.Pending)
+        {
+            <form method="post" asp-area="Admin" asp-controller="JobSeekers" asp-action="Approve" asp-route-id="@Model.Id" data-confirm="هل أنت متأكد من الموافقة على هذا المنشور؟">
+                <button type="submit" class="btn btn-success">موافقة</button>
+            </form>
+            <form method="post" asp-area="Admin" asp-controller="JobSeekers" asp-action="Reject" asp-route-id="@Model.Id" data-confirm="هل أنت متأكد من رفض هذا المنشور؟">
+                <button type="submit" class="btn btn-danger">رفض</button>
+            </form>
+        }
+        <form method="post" asp-area="Admin" asp-controller="JobSeekers" asp-action="Delete" asp-route-id="@Model.Id" data-confirm="هل أنت متأكد من حذف هذا المنشور نهائيًا؟">
+            <button type="submit" class="btn btn-outline-danger">
+                @Html.Raw(Icons.Get("trash"))
+                <span>حذف</span>
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="detail-layout">
+    <article class="detail-main">
+        <div class="detail-head">
+            <h1>@Model.JobTitle</h1>
+            <div class="meta">
+                <span>@Html.Raw(Icons.Get("tag")) @(Model.JobCategory?.Name ?? "—")</span>
+                <span>@Html.Raw(Icons.Get("pin")) @(Model.City?.Name ?? "—")</span>
+                <span>@Html.Raw(Icons.Get("clock")) @UiText.WorkTypeText(Model.WorkType)</span>
+                <span>@Html.Raw(Icons.Get("calendar")) نُشر في @UiText.FormatDateTime(Model.CreatedAt)</span>
+            </div>
+            <div style="margin-top: 10px;">@await Html.PartialAsync("_PostStatusBadge", Model.Status)</div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+        {
+            <div class="mb-3" style="max-width: 100%; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border);">
+                <img src="@Model.ImageUrl" alt="@Model.JobTitle" style="width: 100%; max-height: 420px; object-fit: cover;" />
+            </div>
+        }
+
+        <div class="detail-section">
+            <h3>النبذة</h3>
+            <div class="section-body">
+                <p class="mb-0" style="white-space: pre-line;">@Model.Description</p>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.Education))
+        {
+            <div class="detail-section">
+                <h3>المؤهل العلمي</h3>
+                <p class="section-body mb-0">@Model.Education</p>
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.Skills))
+        {
+            <div class="detail-section">
+                <h3>المهارات</h3>
+                <div class="skills-tags">
+                    @foreach (var skill in Model.Skills.Split(new[] { ',', '،', ';', '؛', '\n' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                    {
+                        <span>@skill</span>
+                    }
+                </div>
+            </div>
+        }
+    </article>
+
+    <aside class="detail-aside">
+        <div class="info-card">
+            <h3>بيانات المنشور</h3>
+            <ul class="info-list">
+                <li>
+                    <span class="k">@Html.Raw(Icons.Get("user")) صاحب المنشور</span>
+                    <span class="v">@(Model.User?.FullName ?? "—")</span>
+                </li>
+                <li>
+                    <span class="k">@Html.Raw(Icons.Get("briefcase")) الخبرة</span>
+                    <span class="v">@Model.ExperienceYears سنة</span>
+                </li>
+                <li>
+                    <span class="k">@Html.Raw(Icons.Get("money")) الراتب المتوقع</span>
+                    <span class="v">@UiText.Salary(Model.ExpectedSalary)</span>
+                </li>
+                <li>
+                    <span class="k">@Html.Raw(Icons.Get("phone")) رقم التواصل</span>
+                    <span class="v" dir="ltr" style="text-align: right;">@Model.ContactPhone</span>
+                </li>
+                <li>
+                    <span class="k">@Html.Raw(Icons.Get("calendar")) آخر تحديث</span>
+                    <span class="v">@(Model.UpdatedAt.HasValue ? UiText.FormatDateTime(Model.UpdatedAt.Value) : "—")</span>
+                </li>
+            </ul>
+        </div>
+
+        @if (Model.User is not null)
+        {
+            <a class="btn btn-outline-primary btn-block" asp-area="Admin" asp-controller="Users" asp-action="Details" asp-route-id="@Model.UserId">
+                @Html.Raw(Icons.Get("user"))
+                <span>ملف صاحب المنشور</span>
+            </a>
+        }
+    </aside>
+</div>

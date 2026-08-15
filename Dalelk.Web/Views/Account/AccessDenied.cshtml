@@ -1,0 +1,12 @@
+@{
+    ViewData["Title"] = "لا تملك صلاحية";
+}
+<div class="empty-state" style="max-width: 560px; margin: 48px auto;">
+    <div class="empty-icon">@Html.Raw(Icons.Get("lock"))</div>
+    <h1>لا تملك صلاحية الوصول</h1>
+    <p>عذرًا، ليس لديك الصلاحية للوصول إلى هذه الصفحة.</p>
+    <div class="form-actions">
+        <a class="btn btn-primary" asp-controller="Home" asp-action="Index">العودة إلى الرئيسية</a>
+        <a class="btn" asp-controller="Account" asp-action="Profile">ملفي الشخصي</a>
+    </div>
+</div>

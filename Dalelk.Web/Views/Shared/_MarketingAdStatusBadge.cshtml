@@ -1,0 +1,12 @@
+﻿@model MarketingAdStatus
+<span class="badge @UiText.MarketingAdStatusClass(Model)">
+    @if (Model == MarketingAdStatus.Active)
+    {
+        @Html.Raw(Icons.Get("check"))
+    }
+    else
+    {
+        @Html.Raw(Icons.Get("clock"))
+    }
+    <span>@UiText.MarketingAdStatusText(Model)</span>
+</span>

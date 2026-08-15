@@ -1,0 +1,94 @@
+@model MarketingAdFormViewModel
+@{
+    ViewData["Title"] = "إعلان جديد";
+}
+<div class="action-bar">
+    <a class="btn" asp-area="Admin" asp-controller="MarketingAds" asp-action="Index">
+        @Html.Raw(Icons.Get("arrow"))
+        <span>عودة إلى القائمة</span>
+    </a>
+</div>
+
+<form method="post" asp-area="Admin" asp-controller="MarketingAds" asp-action="Create" enctype="multipart/form-data" class="form-card" novalidate>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+    <div class="form-grid">
+        <div class="form-group span-2">
+            <label class="form-label" asp-for="Title">عنوان الإعلان</label>
+            <input asp-for="Title" class="form-control" placeholder="مثال: عرض منتج جديد من شركة النور" />
+            <span asp-validation-for="Title" class="field-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" asp-for="MarketingCategoryId">التصنيف التسويقي</label>
+            <select asp-for="MarketingCategoryId" asp-items="Model.MarketingCategories" class="form-select">
+                <option value="">اختر التصنيف</option>
+            </select>
+            <span asp-validation-for="MarketingCategoryId" class="field-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" asp-for="CityId">المدينة</label>
+            <select asp-for="CityId" asp-items="Model.Cities" class="form-select">
+                <option value="">اختر المدينة</option>
+            </select>
+            <span asp-validation-for="CityId" class="field-error"></span>
+        </div>
+
+        <div class="form-group span-2">
+            <label class="form-label" asp-for="CompanyName">اسم الشركة أو الجهة</label>
+            <input asp-for="CompanyName" class="form-control" />
+            <span asp-validation-for="CompanyName" class="field-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" asp-for="StartDate">تاريخ البدء</label>
+            <input asp-for="StartDate" type="date" class="form-control" />
+            <span asp-validation-for="StartDate" class="field-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" asp-for="EndDate">تاريخ الانتهاء</label>
+            <input asp-for="EndDate" type="date" class="form-control" />
+            <span asp-validation-for="EndDate" class="field-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" asp-for="Status">الحالة</label>
+            <select asp-for="Status" class="form-select">
+                <option value="@((int)MarketingAdStatus.Draft)">مسودة</option>
+                <option value="@((int)MarketingAdStatus.Active)">نشط</option>
+                <option value="@((int)MarketingAdStatus.Inactive)">متوقف</option>
+                <option value="@((int)MarketingAdStatus.Expired)">منتهي</option>
+            </select>
+            <span asp-validation-for="Status" class="field-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" asp-for="ContactPhone">رقم التواصل</label>
+            <input asp-for="ContactPhone" class="form-control" type="tel" dir="ltr" />
+            <span asp-validation-for="ContactPhone" class="field-error"></span>
+        </div>
+
+        <div class="form-group span-2">
+            <label class="form-label" asp-for="Description">وصف الإعلان</label>
+            <textarea asp-for="Description" class="form-control" rows="5" placeholder="تفاصيل الإعلان والمنتج أو الخدمة المقدمة..."></textarea>
+            <span asp-validation-for="Description" class="field-error"></span>
+        </div>
+
+        <div class="form-group span-2">
+            <label class="form-label" asp-for="Image">صورة الإعلان (اختياري)</label>
+            <input asp-for="Image" type="file" accept="image/*" class="form-control" data-preview-target="#imagePreview" />
+            <span asp-validation-for="Image" class="field-error"></span>
+            <div id="imagePreview" class="image-preview" style="display: none;"></div>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+            @Html.Raw(Icons.Get("check"))
+            <span>إنشاء الإعلان</span>
+        </button>
+        <a class="btn" asp-area="Admin" asp-controller="MarketingAds" asp-action="Index">إلغاء</a>
+    </div>
+</form>

@@ -1,0 +1,121 @@
+@model HomeViewModel
+@{
+    ViewData["Title"] = "دليلك — منصة الوظائف والتسويق";
+}
+<section class="hero">
+    <div class="container">
+        <h1>دليلك للوصول إلى الفرصة المناسبة</h1>
+        <p>
+            منصة يمنية تجمع الباحثين عن عمل والجهات والأفراد الذين يبحثون عن موظفين،
+            مع مساحة مخصصة للتعريف بالمنتجات والخدمات والإعلانات التجارية في السوق المحلي.
+        </p>
+        <div class="hero-badges">
+            <span class="hero-badge">@Html.Raw(Icons.Get("briefcase")) الباحثون عن وظائف</span>
+            <span class="hero-badge">@Html.Raw(Icons.Get("users")) الباحثون عن موظفين</span>
+            <span class="hero-badge">@Html.Raw(Icons.Get("megaphone")) التسويق والإعلانات</span>
+        </div>
+    </div>
+</section>
+
+<section class="paths">
+    <div class="container">
+        <div class="paths-grid">
+            <a class="path-card" asp-controller="JobSeekers" asp-action="Index">
+                <span class="path-icon" style="background: var(--brand-600);">@Html.Raw(Icons.Get("briefcase"))</span>
+                <h3>أبحث عن وظيفة</h3>
+                <p>تصفح الباحثين عن وظائف وتواصل مع الأشخاص المناسبين لفرصتك.</p>
+                <span class="path-link">تصفح الباحثين عن وظائف @Html.Raw(Icons.Get("arrow"))</span>
+            </a>
+            <a class="path-card" asp-controller="EmployeeRequests" asp-action="Index">
+                <span class="path-icon" style="background: var(--accent);">@Html.Raw(Icons.Get("users"))</span>
+                <h3>أبحث عن موظف</h3>
+                <p>أشخاص وشركات ومحلات وجهات تبحث عن موظفين لمختلف التخصصات.</p>
+                <span class="path-link">تصفح طلبات الموظفين @Html.Raw(Icons.Get("arrow"))</span>
+            </a>
+            <a class="path-card" asp-controller="Marketing" asp-action="Index">
+                <span class="path-icon" style="background: var(--info);">@Html.Raw(Icons.Get("megaphone"))</span>
+                <h3>التسويق والإعلانات</h3>
+                <p>اكتشف المنتجات والشركات والخدمات والإعلانات التجارية الموثوقة.</p>
+                <span class="path-link">تصفح الإعلانات @Html.Raw(Icons.Get("arrow"))</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="home-section">
+    <div class="container">
+        <div class="home-section-header">
+            <h2>أحدث الباحثين عن وظائف</h2>
+            <a class="more" asp-controller="JobSeekers" asp-action="Index">عرض المزيد @Html.Raw(Icons.Get("arrow"))</a>
+        </div>
+        @if (Model.LatestJobSeekerPosts.Count == 0)
+        {
+            <div class="empty-state">
+                <div class="empty-icon">@Html.Raw(Icons.Get("briefcase"))</div>
+                <h3>لا توجد وظائف منشورة حاليًا</h3>
+                <p>لم يتم نشر أي باحث عن وظيفة بعد. عد لاحقًا للاطلاع على الفرص الجديدة.</p>
+            </div>
+        }
+        else
+        {
+            <div class="cards-grid">
+                @foreach (var post in Model.LatestJobSeekerPosts)
+                {
+                    @await Html.PartialAsync("_JobSeekerCard", post)
+                }
+            </div>
+        }
+    </div>
+</section>
+
+<section class="home-section" style="padding-top: 0;">
+    <div class="container">
+        <div class="home-section-header">
+            <h2>أحدث طلبات الموظفين</h2>
+            <a class="more" asp-controller="EmployeeRequests" asp-action="Index">عرض المزيد @Html.Raw(Icons.Get("arrow"))</a>
+        </div>
+        @if (Model.LatestEmployeeRequests.Count == 0)
+        {
+            <div class="empty-state">
+                <div class="empty-icon">@Html.Raw(Icons.Get("users"))</div>
+                <h3>لا توجد طلبات موظفين حاليًا</h3>
+                <p>لم يتم نشر أي طلب موظف بعد. عد لاحقًا للاطلاع على الطلبات الجديدة.</p>
+            </div>
+        }
+        else
+        {
+            <div class="cards-grid">
+                @foreach (var request in Model.LatestEmployeeRequests)
+                {
+                    @await Html.PartialAsync("_EmployeeRequestCard", request)
+                }
+            </div>
+        }
+    </div>
+</section>
+
+<section class="home-section" style="padding-top: 0;">
+    <div class="container">
+        <div class="home-section-header">
+            <h2>أحدث الإعلانات</h2>
+            <a class="more" asp-controller="Marketing" asp-action="Index">عرض المزيد @Html.Raw(Icons.Get("arrow"))</a>
+        </div>
+        @if (Model.LatestMarketingAds.Count == 0)
+        {
+            <div class="empty-state">
+                <div class="empty-icon">@Html.Raw(Icons.Get("megaphone"))</div>
+                <h3>لا توجد إعلانات متاحة حاليًا</h3>
+                <p>لم يتم نشر أي إعلان حاليًا. عد لاحقًا للاطلاع على العروض والإعلانات الجديدة.</p>
+            </div>
+        }
+        else
+        {
+            <div class="cards-grid">
+                @foreach (var ad in Model.LatestMarketingAds)
+                {
+                    @await Html.PartialAsync("_MarketingAdCard", ad)
+                }
+            </div>
+        }
+    </div>
+</section>

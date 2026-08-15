@@ -1,0 +1,151 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    string NavActive(string name) => string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+    var pageTitle = ViewData["Title"] is string title && !string.IsNullOrWhiteSpace(title) ? title : "دليلك — منصة الوظائف والتسويق";
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@pageTitle</title>
+    <meta name="description" content="دليلك — منصة يمنية تجمع الباحثين عن وظائف والجهات التي تبحث عن موظفين، مع مساحة للتعريف بالمنتجات والخدمات والإعلانات التجارية." />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/responsive.css" asp-append-version="true" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f766e'/%3E%3Ctext x='50' y='70' font-size='58' text-anchor='middle' fill='white' font-family='Arial'%3E%D8%AF%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+    <header class="navbar">
+        <div class="container">
+            <a class="brand" asp-controller="Home" asp-action="Index" aria-label="دليلك — الرئيسية">
+                <span class="brand-logo" aria-hidden="true">د</span>
+                <span class="brand-text">
+                    <span class="brand-name">دليلك</span>
+                    <span class="brand-tagline">منصة الوظائف والتسويق</span>
+                </span>
+            </a>
+
+            <button class="navbar-toggle" type="button" data-nav-toggle aria-label="فتح القائمة" aria-expanded="false">
+                @Html.Raw(Icons.Get("menu"))
+            </button>
+
+            <nav class="nav nav-collapse" data-nav-collapse aria-label="القائمة الرئيسية">
+                <a class="nav-link @NavActive("Home")" asp-controller="Home" asp-action="Index">الرئيسية</a>
+                <a class="nav-link @NavActive("JobSeekers")" asp-controller="JobSeekers" asp-action="Index">الباحثون عن وظائف</a>
+                <a class="nav-link @NavActive("EmployeeRequests")" asp-controller="EmployeeRequests" asp-action="Index">الباحثون عن موظفين</a>
+                <a class="nav-link @NavActive("Marketing")" asp-controller="Marketing" asp-action="Index">التسويق والإعلانات</a>
+
+                @if (User.IsInRole("Admin"))
+                {
+                    <a class="nav-link @NavActive("Admin")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">لوحة التحكم</a>
+                }
+
+                <div class="nav-auth">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <span class="navbar-user">
+                            <span class="avatar" aria-hidden="true">@(User.Identity?.Name is { Length: > 0 } name ? name[..1].ToUpperInvariant() : "م")</span>
+                        </span>
+                        <a class="nav-link" asp-controller="Account" asp-action="Profile">حسابي</a>
+                        <a class="nav-link" asp-controller="JobSeekers" asp-action="MyPosts">منشوراتي</a>
+                        <a class="nav-link" asp-controller="EmployeeRequests" asp-action="MyRequests">طلباتي</a>
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-flex">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                @Html.Raw(Icons.Get("logout"))
+                                <span>تسجيل الخروج</span>
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a class="btn btn-outline-primary btn-sm" asp-controller="Account" asp-action="Login">تسجيل الدخول</a>
+                        <a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="Register">إنشاء حساب</a>
+                    }
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="page">
+        <div class="container">
+            @if (TempData["Success"] is string success)
+            {
+                <div class="alert alert-success" data-auto-dismiss role="status">
+                    @Html.Raw(Icons.Get("check"))
+                    <span>@success</span>
+                </div>
+            }
+            @if (TempData["Error"] is string error)
+            {
+                <div class="alert alert-danger" role="alert">
+                    @Html.Raw(Icons.Get("x"))
+                    <span>@error</span>
+                </div>
+            }
+            @if (TempData["Warning"] is string warning)
+            {
+                <div class="alert alert-warning" role="alert">
+                    @Html.Raw(Icons.Get("info"))
+                    <span>@warning</span>
+                </div>
+            }
+            @if (TempData["Info"] is string info)
+            {
+                <div class="alert alert-info" data-auto-dismiss role="status">
+                    @Html.Raw(Icons.Get("info"))
+                    <span>@info</span>
+                </div>
+            }
+
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <a class="brand" asp-controller="Home" asp-action="Index">
+                        <span class="brand-logo" aria-hidden="true">د</span>
+                        <span class="brand-text">
+                            <span class="brand-name">دليلك</span>
+                            <span class="brand-tagline">منصة الوظائف والتسويق</span>
+                        </span>
+                    </a>
+                    <p style="margin-top: 12px;">
+                        منصة يمنية تجمع بين الباحثين عن عمل والجهات التي تبحث عن موظفين،
+                        وتتيح مساحة للتعريف بالمنتجات والخدمات والإعلانات التجارية في السوق المحلي.
+                    </p>
+                </div>
+                <div>
+                    <h4>الأقسام</h4>
+                    <a asp-controller="JobSeekers" asp-action="Index">الباحثون عن وظائف</a>
+                    <a asp-controller="EmployeeRequests" asp-action="Index">الباحثون عن موظفين</a>
+                    <a asp-controller="Marketing" asp-action="Index">التسويق والإعلانات</a>
+                    <a asp-controller="Home" asp-action="Index">الرئيسية</a>
+                </div>
+                <div>
+                    <h4>الحساب</h4>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a asp-controller="Account" asp-action="Profile">حسابي</a>
+                        <a asp-controller="JobSeekers" asp-action="MyPosts">منشوراتي</a>
+                        <a asp-controller="EmployeeRequests" asp-action="MyRequests">طلباتي</a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="Login">تسجيل الدخول</a>
+                        <a asp-controller="Account" asp-action="Register">إنشاء حساب</a>
+                    }
+                </div>
+            </div>
+            <div class="footer-bottom">
+                © @DateTime.Now.Year دليلك — جميع الحقوق محفوظة
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

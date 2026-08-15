@@ -1,0 +1,72 @@
+﻿@model MarketingSearchViewModel
+@{
+    ViewData["Title"] = "التسويق والإعلانات";
+    var total = Model.Results.Count;
+}
+<div class="page-header">
+    <h1>التسويق والإعلانات</h1>
+    <p class="lead">استكشف المنتجات والشركات والخدمات والإعلانات التجارية في السوق المحلي.</p>
+</div>
+
+<form method="get" asp-controller="Marketing" asp-action="Index">
+    <div class="filter-panel">
+        <div class="filter-row">
+            <div class="form-group f-keyword">
+                <label class="form-label" for="Keyword">بحث</label>
+                <input id="Keyword" class="form-control" name="Keyword" value="@Model.Keyword" placeholder="الإعلان، الشركة، الخدمة..." />
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="MarketingCategoryId">التصنيف</label>
+                <select id="MarketingCategoryId" class="form-select" name="MarketingCategoryId">
+                    <option value="">كل التصنيفات</option>
+                    @foreach (var item in Model.MarketingCategories)
+                    {
+                        var selected = Model.MarketingCategoryId.HasValue && Model.MarketingCategoryId.Value.ToString() == item.Value;
+                        <option value="@item.Value" selected="@selected">@item.Text</option>
+                    }
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="CityId">المدينة</label>
+                <select id="CityId" class="form-select" name="CityId">
+                    <option value="">كل المدن</option>
+                    @foreach (var item in Model.Cities)
+                    {
+                        var selected = Model.CityId.HasValue && Model.CityId.Value.ToString() == item.Value;
+                        <option value="@item.Value" selected="@selected">@item.Text</option>
+                    }
+                </select>
+            </div>
+            <div class="filter-actions">
+                <button class="btn btn-primary" type="submit">
+                    @Html.Raw(Icons.Get("search"))
+                    <span>بحث</span>
+                </button>
+                <a class="btn" asp-controller="Marketing" asp-action="Index">إعادة تعيين</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="action-bar">
+    <p class="text-muted mb-0">@total إعلان</p>
+</div>
+
+@if (total == 0)
+{
+    <div class="empty-state">
+        <div class="empty-icon">@Html.Raw(Icons.Get("megaphone"))</div>
+        <h3>لا توجد إعلانات ضمن هذه المعايير</h3>
+        <p>لا توجد إعلانات مطابقة حاليًا. جرّب تعديل عوامل البحث أو عد لاحقًا.</p>
+        <a class="btn btn-primary" asp-controller="Marketing" asp-action="Index">عرض كل الإعلانات</a>
+    </div>
+}
+else
+{
+    <div class="cards-grid">
+        @foreach (var ad in Model.Results)
+        {
+            @await Html.PartialAsync("_MarketingAdCard", ad)
+        }
+    </div>
+}

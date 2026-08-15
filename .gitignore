@@ -1,0 +1,26 @@
+## Build output
+[Bb]in/
+[Oo]bj/
+
+## Visual Studio
+.vs/
+*.user
+*.suo
+*.userprefs
+*.sln.docstates
+
+## IDEs (VS Code & JetBrains)
+.idea/
+.vscode/
+
+## Uploaded content
+wwwroot/uploads/*
+!wwwroot/uploads/.gitkeep
+
+## User secrets & Sensitive configs
+appsettings.local.json
+# Dalelk.Web/appsettings.Development.json # ألغِ التعليق (#) إذا أردت منع رفعه بالكامل
+
+## OS generated files
+.DS_Store
+Thumbs.db

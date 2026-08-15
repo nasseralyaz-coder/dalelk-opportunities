@@ -1,0 +1,132 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "لوحة التحكم";
+}
+<div class="stats-grid">
+    <a class="stat-card link" asp-area="Admin" asp-controller="Users" asp-action="Index">
+        <div class="stat-icon teal">@Html.Raw(Icons.Get("users"))</div>
+        <div class="stat-info">
+            <div class="stat-value">@Model.TotalUsers</div>
+            <div class="stat-label">إجمالي المستخدمين</div>
+        </div>
+    </a>
+    <a class="stat-card link" asp-area="Admin" asp-controller="JobSeekers" asp-action="Index">
+        <div class="stat-icon amber">@Html.Raw(Icons.Get("briefcase"))</div>
+        <div class="stat-info">
+            <div class="stat-value">@Model.TotalJobSeekerPosts</div>
+            <div class="stat-label">منشورات الباحثين عن وظائف</div>
+        </div>
+    </a>
+    <a class="stat-card link" asp-area="Admin" asp-controller="EmployeeRequests" asp-action="Index">
+        <div class="stat-icon blue">@Html.Raw(Icons.Get("users"))</div>
+        <div class="stat-info">
+            <div class="stat-value">@Model.TotalEmployeeRequests</div>
+            <div class="stat-label">طلبات الموظفين</div>
+        </div>
+    </a>
+    <a class="stat-card link" asp-area="Admin" asp-controller="MarketingAds" asp-action="Index">
+        <div class="stat-icon green">@Html.Raw(Icons.Get("megaphone"))</div>
+        <div class="stat-info">
+            <div class="stat-value">@Model.TotalMarketingAds</div>
+            <div class="stat-label">الإعلانات التسويقية</div>
+        </div>
+    </a>
+    <a class="stat-card link" asp-area="Admin" asp-controller="JobSeekers" asp-action="Index" asp-route-status="Pending">
+        <div class="stat-icon amber">@Html.Raw(Icons.Get("clock"))</div>
+        <div class="stat-info">
+            <div class="stat-value">@Model.PendingJobSeekerPosts</div>
+            <div class="stat-label">منشورات قيد المراجعة</div>
+        </div>
+    </a>
+    <a class="stat-card link" asp-area="Admin" asp-controller="EmployeeRequests" asp-action="Index" asp-route-status="Pending">
+        <div class="stat-icon blue">@Html.Raw(Icons.Get("clock"))</div>
+        <div class="stat-info">
+            <div class="stat-value">@Model.PendingEmployeeRequests</div>
+            <div class="stat-label">طلبات قيد المراجعة</div>
+        </div>
+    </a>
+    <a class="stat-card link" asp-area="Admin" asp-controller="MarketingAds" asp-action="Index" asp-route-status="Active">
+        <div class="stat-icon green">@Html.Raw(Icons.Get("check"))</div>
+        <div class="stat-info">
+            <div class="stat-value">@Model.ActiveMarketingAds</div>
+            <div class="stat-label">إعلانات نشطة</div>
+        </div>
+    </a>
+    <a class="stat-card link" asp-area="Admin" asp-controller="Cities" asp-action="Index">
+        <div class="stat-icon teal">@Html.Raw(Icons.Get("pin"))</div>
+        <div class="stat-info">
+            <div class="stat-value">@Model.TotalCities</div>
+            <div class="stat-label">المدن</div>
+        </div>
+    </a>
+</div>
+
+<div class="dash-sections">
+    <div class="dash-section-card">
+        <h3>إدارة المحتوى</h3>
+        <ul class="dash-links">
+            <li>
+                <a asp-area="Admin" asp-controller="JobSeekers" asp-action="Index">
+                    <span>الباحثون عن وظائف</span>
+                    <span class="count @(Model.PendingJobSeekerPosts > 0 ? "warn" : "")">@Model.TotalJobSeekerPosts</span>
+                </a>
+            </li>
+            <li>
+                <a asp-area="Admin" asp-controller="EmployeeRequests" asp-action="Index">
+                    <span>طلبات الموظفين</span>
+                    <span class="count @(Model.PendingEmployeeRequests > 0 ? "warn" : "")">@Model.TotalEmployeeRequests</span>
+                </a>
+            </li>
+            <li>
+                <a asp-area="Admin" asp-controller="MarketingAds" asp-action="Index">
+                    <span>الإعلانات التسويقية</span>
+                    <span class="count">@Model.TotalMarketingAds</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+    <div class="dash-section-card">
+        <h3>القوائم</h3>
+        <ul class="dash-links">
+            <li>
+                <a asp-area="Admin" asp-controller="JobCategories" asp-action="Index">
+                    <span>التصنيفات الوظيفية</span>
+                    <span class="count">@Model.TotalJobCategories</span>
+                </a>
+            </li>
+            <li>
+                <a asp-area="Admin" asp-controller="MarketingCategories" asp-action="Index">
+                    <span>تصنيفات التسويق</span>
+                    <span class="count">@Model.TotalMarketingCategories</span>
+                </a>
+            </li>
+            <li>
+                <a asp-area="Admin" asp-controller="Cities" asp-action="Index">
+                    <span>المدن</span>
+                    <span class="count">@Model.TotalCities</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+    <div class="dash-section-card">
+        <h3>الإشراف</h3>
+        <ul class="dash-links">
+            <li>
+                <a asp-area="Admin" asp-controller="Users" asp-action="Index">
+                    <span>إدارة المستخدمين</span>
+                    <span class="count">@Model.TotalUsers</span>
+                </a>
+            </li>
+            <li>
+                <a asp-area="" asp-controller="Home" asp-action="Index">
+                    <span>عرض الموقع العام</span>
+                </a>
+            </li>
+            <li>
+                <a asp-area="" asp-controller="Account" asp-action="Profile">
+                    <span>ملفي الشخصي</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+</div>

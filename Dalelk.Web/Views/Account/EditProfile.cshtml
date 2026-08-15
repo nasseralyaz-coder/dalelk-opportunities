@@ -1,0 +1,30 @@
+@model EditProfileViewModel
+@{
+    ViewData["Title"] = "تعديل الملف الشخصي";
+}
+<div class="page-header">
+    <h1>تعديل الملف الشخصي</h1>
+    <p class="lead">حدّث بياناتك الشخصية للتواصل معك بسهولة.</p>
+</div>
+
+<div class="form-card" style="max-width: 560px;">
+    <form method="post" asp-controller="Account" asp-action="EditProfile" novalidate>
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+        <div class="form-group">
+            <label class="form-label" asp-for="FullName">الاسم الكامل</label>
+            <input asp-for="FullName" class="form-control" placeholder="مثال: أحمد محمد العبدي" />
+            <span asp-validation-for="FullName" class="field-error"></span>
+        </div>
+        <div class="form-group">
+            <label class="form-label" asp-for="PhoneNumber">رقم الهاتف (اختياري)</label>
+            <input asp-for="PhoneNumber" class="form-control" type="tel" dir="ltr" placeholder="77XXXXXXX" />
+            <span asp-validation-for="PhoneNumber" class="field-error"></span>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">حفظ التغييرات</button>
+            <a class="btn" asp-controller="Account" asp-action="Profile">إلغاء</a>
+        </div>
+    </form>
+</div>

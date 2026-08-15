@@ -1,0 +1,30 @@
+﻿@model JobSeekerPost
+<article class="card card-hover listing-card">
+    <a class="media" asp-controller="JobSeekers" asp-action="Details" asp-route-id="@Model.Id" aria-hidden="true" tabindex="-1">
+        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+        {
+            <img src="@Model.ImageUrl" alt="@Model.JobTitle" loading="lazy" />
+        }
+        else
+        {
+            <span class="media-placeholder">@Html.Raw(Icons.Get("briefcase"))</span>
+        }
+    </a>
+    <div class="card-body">
+        <h3 class="card-title">
+            <a asp-controller="JobSeekers" asp-action="Details" asp-route-id="@Model.Id">@Model.JobTitle</a>
+        </h3>
+        <div class="card-sub">@(Model.JobCategory?.Name ?? string.Empty)</div>
+        <p class="card-desc">@UiText.Shorten(Model.Description, 120)</p>
+        <div class="listing-meta">
+            <span>@Html.Raw(Icons.Get("tag")) @(Model.JobCategory?.Name ?? string.Empty)</span>
+            <span>@Html.Raw(Icons.Get("pin")) @(Model.City?.Name ?? string.Empty)</span>
+            <span>@Html.Raw(Icons.Get("clock")) @UiText.WorkTypeText(Model.WorkType)</span>
+            <span>@Html.Raw(Icons.Get("grad")) @Model.ExperienceYears سنة خبرة</span>
+        </div>
+    </div>
+    <div class="card-footer">
+        <span class="date">@Html.Raw(Icons.Get("calendar")) @UiText.FormatDate(Model.CreatedAt)</span>
+        <a class="btn btn-sm btn-outline-primary" asp-controller="JobSeekers" asp-action="Details" asp-route-id="@Model.Id">التفاصيل</a>
+    </div>
+</article>

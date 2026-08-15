@@ -1,0 +1,105 @@
+﻿@model List<AdminUserListItemViewModel>
+@{
+    ViewData["Title"] = "إدارة المستخدمين";
+    var keyword = ViewData["Keyword"] as string;
+}
+<div class="action-bar">
+    <p class="text-muted mb-0">@Model.Count مستخدم</p>
+</div>
+
+<form method="get" asp-area="Admin" asp-controller="Users" asp-action="Index">
+    <div class="admin-filter">
+        <div class="form-group f-search">
+            <label class="form-label" for="keyword">بحث</label>
+            <input id="keyword" class="form-control" name="keyword" value="@keyword" placeholder="الاسم، البريد الإلكتروني، اسم المستخدم..." />
+        </div>
+        <button class="btn btn-primary" type="submit">
+            @Html.Raw(Icons.Get("search"))
+            <span>بحث</span>
+        </button>
+        <a class="btn" asp-area="Admin" asp-controller="Users" asp-action="Index">إعادة تعيين</a>
+    </div>
+</form>
+
+@if (Model.Count == 0)
+{
+    <div class="empty-state">
+        <div class="empty-icon">@Html.Raw(Icons.Get("users"))</div>
+        <h3>لا يوجد مستخدمون</h3>
+        <p>لا توجد نتائج ضمن هذه المعايير.</p>
+    </div>
+}
+else
+{
+    <div class="table-scroll">
+        <table class="table admin-table">
+            <thead>
+                <tr>
+                    <th>المستخدم</th>
+                    <th>الهاتف</th>
+                    <th>الدور</th>
+                    <th>الحالة</th>
+                    <th>الانضمام</th>
+                    <th>منشورات</th>
+                    <th>طلبات</th>
+                    <th>إجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="row-title">@user.FullName</div>
+                            <div class="row-sub" dir="ltr" style="text-align: right;">@user.Email</div>
+                        </td>
+                        <td dir="ltr">@(string.IsNullOrEmpty(user.PhoneNumber) ? "—" : user.PhoneNumber)</td>
+                        <td>
+                            @if (user.IsAdmin)
+                            {
+                                <span class="user-badge">@Html.Raw(Icons.Get("shield")) <span>مشرف</span></span>
+                            }
+                            else
+                            {
+                                <span class="user-badge">@Html.Raw(Icons.Get("user")) <span>مستخدم</span></span>
+                            }
+                        </td>
+                        <td>
+                            @if (user.IsActive)
+                            {
+                                <span class="badge badge-success">@Html.Raw(Icons.Get("check")) <span>نشط</span></span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-danger">@Html.Raw(Icons.Get("x")) <span>موقوف</span></span>
+                            }
+                        </td>
+                        <td class="td-date">@UiText.FormatDate(user.CreatedAt)</td>
+                        <td>@user.JobSeekerPostsCount</td>
+                        <td>@user.EmployeeRequestsCount</td>
+                        <td>
+                            <div class="table-actions">
+                                <a class="btn btn-sm btn-outline-primary" asp-area="Admin" asp-controller="Users" asp-action="Details" asp-route-id="@user.Id">
+                                    @Html.Raw(Icons.Get("eye"))
+                                    <span>التفاصيل</span>
+                                </a>
+                                @if (user.IsActive)
+                                {
+                                    <form method="post" asp-area="Admin" asp-controller="Users" asp-action="Deactivate" asp-route-id="@user.Id" data-confirm="هل أنت متأكد من إيقاف هذا المستخدم؟">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">إيقاف</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form method="post" asp-area="Admin" asp-controller="Users" asp-action="Activate" asp-route-id="@user.Id" data-confirm="هل أنت متأكد من تفعيل هذا المستخدم؟">
+                                        <button type="submit" class="btn btn-sm btn-outline-primary">تفعيل</button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

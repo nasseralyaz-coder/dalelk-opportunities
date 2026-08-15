@@ -1,0 +1,63 @@
+@model List<City>
+@{
+    ViewData["Title"] = "المدن";
+}
+<div class="action-bar">
+    <p class="text-muted mb-0">@Model.Count مدينة</p>
+    <a class="btn btn-accent" asp-area="Admin" asp-controller="Cities" asp-action="Create">
+        @Html.Raw(Icons.Get("plus"))
+        <span>مدينة جديدة</span>
+    </a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="empty-state">
+        <div class="empty-icon">@Html.Raw(Icons.Get("pin"))</div>
+        <h3>لا توجد مدن</h3>
+        <p>أضف أول مدينة.</p>
+    </div>
+}
+else
+{
+    <div class="table-scroll">
+        <table class="table admin-table">
+            <thead>
+                <tr>
+                    <th>الاسم</th>
+                    <th>الحالة</th>
+                    <th>إجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var city in Model)
+                {
+                    <tr>
+                        <td class="row-title">@city.Name</td>
+                        <td>
+                            @if (city.IsActive)
+                            {
+                                <span class="badge badge-success">@Html.Raw(Icons.Get("check")) <span>نشطة</span></span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-muted">@Html.Raw(Icons.Get("x")) <span>متوقفة</span></span>
+                            }
+                        </td>
+                        <td>
+                            <div class="table-actions">
+                                <a class="btn btn-sm btn-outline-primary" asp-area="Admin" asp-controller="Cities" asp-action="Edit" asp-route-id="@city.Id">تعديل</a>
+                                <form method="post" asp-area="Admin" asp-controller="Cities" asp-action="Delete" asp-route-id="@city.Id" data-confirm="هل أنت متأكد من حذف هذه المدينة؟">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        @Html.Raw(Icons.Get("trash"))
+                                        <span>حذف</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

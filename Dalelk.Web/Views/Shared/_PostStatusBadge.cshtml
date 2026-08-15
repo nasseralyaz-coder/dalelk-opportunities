@@ -1,0 +1,16 @@
+﻿@model PostStatus
+<span class="badge @UiText.PostStatusClass(Model)">
+    @if (Model == PostStatus.Approved)
+    {
+        @Html.Raw(Icons.Get("check"))
+    }
+    else if (Model == PostStatus.Rejected)
+    {
+        @Html.Raw(Icons.Get("x"))
+    }
+    else
+    {
+        @Html.Raw(Icons.Get("clock"))
+    }
+    <span>@UiText.PostStatusText(Model)</span>
+</span>

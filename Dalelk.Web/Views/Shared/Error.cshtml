@@ -1,0 +1,18 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "خطأ";
+}
+<div class="empty-state" style="max-width: 560px; margin: 48px auto;">
+    <div class="empty-icon">@Html.Raw(Icons.Get("info"))</div>
+    <h1>حدث خطأ ما</h1>
+    <p>عذرًا، حدث خطأ غير متوقع أثناء معالجة طلبك. يرجى المحاولة مرة أخرى لاحقًا.</p>
+
+    @if (Model.ShowRequestId)
+    {
+        <p class="text-muted" style="font-size: 0.82rem; direction: ltr;">
+            Request ID: @Model.RequestId
+        </p>
+    }
+
+    <a class="btn btn-primary" asp-controller="Home" asp-action="Index">العودة إلى الرئيسية</a>
+</div>

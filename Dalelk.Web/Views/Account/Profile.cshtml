@@ -1,0 +1,47 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "ملفي الشخصي";
+}
+<div class="action-bar">
+    <a class="btn btn-primary" asp-controller="Account" asp-action="EditProfile">
+        @Html.Raw(Icons.Get("edit"))
+        <span>تعديل الملف</span>
+    </a>
+    @if (User.IsInRole("Admin"))
+    {
+        <a class="btn btn-outline-primary" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+            @Html.Raw(Icons.Get("shield"))
+            <span>لوحة التحكم</span>
+        </a>
+    }
+</div>
+
+<div class="profile-card">
+    <div class="profile-avatar">@Html.Raw(Icons.Get("user"))</div>
+    <h1>@Model.FullName</h1>
+    <p class="text-muted">@Model.Email</p>
+
+    <ul class="info-list">
+        <li>
+            <span class="k">@Html.Raw(Icons.Get("phone")) رقم الهاتف</span>
+            <span class="v">@(string.IsNullOrEmpty(Model.PhoneNumber) ? "غير محدد" : Model.PhoneNumber)</span>
+        </li>
+        <li>
+            <span class="k">@Html.Raw(Icons.Get("calendar")) تاريخ الانضمام</span>
+            <span class="v">@UiText.FormatDate(Model.CreatedAt)</span>
+        </li>
+        <li>
+            <span class="k">@Html.Raw(Icons.Get("check")) حالة الحساب</span>
+            <span class="v">
+                @if (Model.IsActive)
+                {
+                    <span class="badge badge-success">@Html.Raw(Icons.Get("check")) <span>نشط</span></span>
+                }
+                else
+                {
+                    <span class="badge badge-danger">@Html.Raw(Icons.Get("x")) <span>موقوف</span></span>
+                }
+            </span>
+        </li>
+    </ul>
+</div>

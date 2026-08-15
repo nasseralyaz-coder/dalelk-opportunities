@@ -1,0 +1,68 @@
+@model MarketingAd
+@{
+    ViewData["Title"] = Model.Title;
+}
+<div class="action-bar">
+    <a class="btn" asp-controller="Marketing" asp-action="Index">
+        @Html.Raw(Icons.Get("arrow"))
+        <span>عودة إلى الإعلانات</span>
+    </a>
+</div>
+
+<div class="detail-layout">
+    <article class="detail-main">
+        <div class="detail-head">
+            <h1>@Model.Title</h1>
+            <div class="meta">
+                <span>@Html.Raw(Icons.Get("users")) @Model.CompanyName</span>
+                <span>@Html.Raw(Icons.Get("tag")) @(Model.MarketingCategory?.Name ?? "—")</span>
+                <span>@Html.Raw(Icons.Get("pin")) @(Model.City?.Name ?? "—")</span>
+                <span>@Html.Raw(Icons.Get("calendar")) متاح حتى @UiText.FormatDate(Model.EndDate)</span>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+        {
+            <div class="mb-3" style="max-width: 100%; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border);">
+                <img src="@Model.ImageUrl" alt="@Model.Title" style="width: 100%; max-height: 420px; object-fit: cover;" />
+            </div>
+        }
+
+        <div class="detail-section">
+            <h3>عن الإعلان</h3>
+            <div class="section-body">
+                <p class="mb-0" style="white-space: pre-line;">@Model.Description</p>
+            </div>
+        </div>
+    </article>
+
+    <aside class="detail-aside">
+        <div class="info-card">
+            <h3>معلومات الإعلان</h3>
+            <ul class="info-list">
+                <li>
+                    <span class="k">@Html.Raw(Icons.Get("tag")) التصنيف</span>
+                    <span class="v">@(Model.MarketingCategory?.Name ?? "—")</span>
+                </li>
+                <li>
+                    <span class="k">@Html.Raw(Icons.Get("pin")) المدينة</span>
+                    <span class="v">@(Model.City?.Name ?? "—")</span>
+                </li>
+                <li>
+                    <span class="k">@Html.Raw(Icons.Get("calendar")) بداية الإعلان</span>
+                    <span class="v">@UiText.FormatDate(Model.StartDate)</span>
+                </li>
+                <li>
+                    <span class="k">@Html.Raw(Icons.Get("calendar")) نهاية الإعلان</span>
+                    <span class="v">@UiText.FormatDate(Model.EndDate)</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="contact-box">
+            <h3>التواصل</h3>
+            <p class="mb-2 text-muted" style="font-size: 0.85rem;">للتواصل مع الجهة المعلنة:</p>
+            <span class="phone">@Model.ContactPhone</span>
+        </div>
+    </aside>
+</div>

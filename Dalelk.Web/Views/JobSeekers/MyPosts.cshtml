@@ -1,0 +1,62 @@
+﻿@model List<JobSeekerPost>
+@{
+    ViewData["Title"] = "منشوراتي";
+}
+<div class="action-bar">
+    <a class="btn btn-accent" asp-controller="JobSeekers" asp-action="Create">
+        @Html.Raw(Icons.Get("plus"))
+        <span>منشور جديد</span>
+    </a>
+</div>
+
+<div class="notice-bar">
+    @Html.Raw(Icons.Get("info"))
+    <span>عند إضافة منشور أو تعديله يخضع للمراجعة من قبل الإدارة قبل النشر العام.</span>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="empty-state">
+        <div class="empty-icon">@Html.Raw(Icons.Get("briefcase"))</div>
+        <h3>لا توجد منشورات بعد</h3>
+        <p>أضف منشورك الأول ليطلع عليه الباحثون عن الموظفين.</p>
+        <a class="btn btn-primary" asp-controller="JobSeekers" asp-action="Create">إضافة منشور</a>
+    </div>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>المسمى الوظيفي</th>
+                    <th>التصنيف</th>
+                    <th>المدينة</th>
+                    <th>الحالة</th>
+                    <th>تاريخ النشر</th>
+                    <th>إجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var post in Model)
+                {
+                    <tr>
+                        <td class="td-title">@post.JobTitle</td>
+                        <td>@(post.JobCategory?.Name ?? "—")</td>
+                        <td>@(post.City?.Name ?? "—")</td>
+                        <td>@await Html.PartialAsync("_PostStatusBadge", post.Status)</td>
+                        <td class="td-date">@UiText.FormatDate(post.CreatedAt)</td>
+                        <td>
+                            <div class="table-actions">
+                                <a class="btn btn-sm btn-outline-primary" asp-controller="JobSeekers" asp-action="Edit" asp-route-id="@post.Id">تعديل</a>
+                                <form method="post" asp-controller="JobSeekers" asp-action="Delete" asp-route-id="@post.Id" data-confirm="هل أنت متأكد من حذف هذا المنشور؟">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">حذف</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

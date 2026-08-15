@@ -1,0 +1,149 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var active = (string section) => controller == section ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(ViewData["Title"]?.ToString() ?? "لوحة التحكم") — دليلك</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230f766e'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='white'>د</text></svg>" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/responsive.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="admin-shell">
+        <aside class="admin-sidebar" data-sidebar>
+            <div class="sidebar-brand">
+                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                    <span class="brand-logo">@Html.Raw(Icons.Get("compass"))</span>
+                    <span class="brand-name">لوحة التحكم — دليلك</span>
+                </a>
+            </div>
+
+            <div class="sidebar-section">الرئيسية</div>
+            <nav class="sidebar-nav">
+                <a class="@active("Dashboard")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                    @Html.Raw(Icons.Get("grid"))
+                    <span>لوحة التحكم</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-section">إدارة المحتوى</div>
+            <nav class="sidebar-nav">
+                <a class="@active("JobSeekers")" asp-area="Admin" asp-controller="JobSeekers" asp-action="Index">
+                    @Html.Raw(Icons.Get("briefcase"))
+                    <span>الباحثون عن وظائف</span>
+                </a>
+                <a class="@active("EmployeeRequests")" asp-area="Admin" asp-controller="EmployeeRequests" asp-action="Index">
+                    @Html.Raw(Icons.Get("users"))
+                    <span>طلبات الموظفين</span>
+                </a>
+                <a class="@active("MarketingAds")" asp-area="Admin" asp-controller="MarketingAds" asp-action="Index">
+                    @Html.Raw(Icons.Get("megaphone"))
+                    <span>الإعلانات التسويقية</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-section">المستخدمون</div>
+            <nav class="sidebar-nav">
+                <a class="@active("Users")" asp-area="Admin" asp-controller="Users" asp-action="Index">
+                    @Html.Raw(Icons.Get("users"))
+                    <span>إدارة المستخدمين</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-section">القوائم</div>
+            <nav class="sidebar-nav">
+                <a class="@active("JobCategories")" asp-area="Admin" asp-controller="JobCategories" asp-action="Index">
+                    @Html.Raw(Icons.Get("tag"))
+                    <span>التصنيفات الوظيفية</span>
+                </a>
+                <a class="@active("MarketingCategories")" asp-area="Admin" asp-controller="MarketingCategories" asp-action="Index">
+                    @Html.Raw(Icons.Get("tag"))
+                    <span>تصنيفات التسويق</span>
+                </a>
+                <a class="@active("Cities")" asp-area="Admin" asp-controller="Cities" asp-action="Index">
+                    @Html.Raw(Icons.Get("pin"))
+                    <span>المدن</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-section">أخرى</div>
+            <nav class="sidebar-nav">
+                <a asp-area="" asp-controller="Home" asp-action="Index">
+                    @Html.Raw(Icons.Get("globe"))
+                    <span>عرض الموقع</span>
+                </a>
+                <a asp-area="" asp-controller="Account" asp-action="Profile">
+                    @Html.Raw(Icons.Get("user"))
+                    <span>ملفي الشخصي</span>
+                </a>
+                <form method="post" asp-area="" asp-controller="Account" asp-action="Logout">
+                    <button type="submit" class="sidebar-nav-btn">
+                        @Html.Raw(Icons.Get("logout"))
+                        <span>تسجيل الخروج</span>
+                    </button>
+                </form>
+            </nav>
+        </aside>
+
+        <div class="sidebar-backdrop" data-sidebar-backdrop></div>
+
+        <div class="admin-main">
+            <header class="admin-topbar">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <button type="button" class="sidebar-toggle" data-sidebar-toggle aria-label="فتح القائمة">
+                        @Html.Raw(Icons.Get("menu"))
+                    </button>
+                    <span class="topbar-title">@(ViewData["Title"]?.ToString() ?? "لوحة التحكم")</span>
+                </div>
+                <div class="topbar-actions">
+                    <a class="btn btn-sm btn-outline-primary" asp-area="" asp-controller="Home" asp-action="Index">
+                        @Html.Raw(Icons.Get("globe"))
+                        <span>عرض الموقع</span>
+                    </a>
+                </div>
+            </header>
+
+            <main class="admin-content">
+                @if (TempData["Success"] is not null)
+                {
+                    <div class="alert alert-success" data-auto-dismiss="5000">
+                        @Html.Raw(Icons.Get("check"))
+                        <span>@TempData["Success"]</span>
+                    </div>
+                }
+                @if (TempData["Error"] is not null)
+                {
+                    <div class="alert alert-danger" data-auto-dismiss="8000">
+                        @Html.Raw(Icons.Get("x"))
+                        <span>@TempData["Error"]</span>
+                    </div>
+                }
+                @if (TempData["Warning"] is not null)
+                {
+                    <div class="alert alert-warning" data-auto-dismiss="8000">
+                        @Html.Raw(Icons.Get("info"))
+                        <span>@TempData["Warning"]</span>
+                    </div>
+                }
+                @if (TempData["Info"] is not null)
+                {
+                    <div class="alert alert-info" data-auto-dismiss="8000">
+                        @Html.Raw(Icons.Get("info"))
+                        <span>@TempData["Info"]</span>
+                    </div>
+                }
+
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

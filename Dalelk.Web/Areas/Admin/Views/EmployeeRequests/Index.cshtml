@@ -1,0 +1,97 @@
+﻿@model List<EmployeeRequest>
+@{
+    ViewData["Title"] = "طلبات الموظفين";
+    var selectedStatus = ViewData["SelectedStatus"] as PostStatus?;
+    var keyword = ViewData["Keyword"] as string;
+}
+<div class="action-bar">
+    <p class="text-muted mb-0">@Model.Count طلب</p>
+</div>
+
+<form method="get" asp-area="Admin" asp-controller="EmployeeRequests" asp-action="Index">
+    <div class="admin-filter">
+        <div class="form-group f-select">
+            <label class="form-label" for="status">الحالة</label>
+            <select id="status" class="form-select" name="status">
+                <option value="">كل الحالات</option>
+                <option value="0" selected="@(selectedStatus == PostStatus.Pending)">قيد المراجعة</option>
+                <option value="1" selected="@(selectedStatus == PostStatus.Approved)">منشور</option>
+                <option value="2" selected="@(selectedStatus == PostStatus.Rejected)">مرفوض</option>
+                <option value="3" selected="@(selectedStatus == PostStatus.Expired)">منتهي</option>
+            </select>
+        </div>
+        <div class="form-group f-search">
+            <label class="form-label" for="keyword">بحث</label>
+            <input id="keyword" class="form-control" name="keyword" value="@keyword" placeholder="العنوان، الجهة، الوصف، اسم صاحب الطلب..." />
+        </div>
+        <button class="btn btn-primary" type="submit">
+            @Html.Raw(Icons.Get("search"))
+            <span>بحث</span>
+        </button>
+        <a class="btn" asp-area="Admin" asp-controller="EmployeeRequests" asp-action="Index">إعادة تعيين</a>
+    </div>
+</form>
+
+@if (Model.Count == 0)
+{
+    <div class="empty-state">
+        <div class="empty-icon">@Html.Raw(Icons.Get("users"))</div>
+        <h3>لا توجد طلبات</h3>
+        <p>لا توجد نتائج ضمن هذه المعايير.</p>
+    </div>
+}
+else
+{
+    <div class="table-scroll">
+        <table class="table admin-table">
+            <thead>
+                <tr>
+                    <th>الطلب</th>
+                    <th>الجهة</th>
+                    <th>صاحبه</th>
+                    <th>التصنيف</th>
+                    <th>الحالة</th>
+                    <th>التاريخ</th>
+                    <th>إجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var request in Model)
+                {
+                    <tr>
+                        <td class="row-title">@request.Title</td>
+                        <td>@request.OrganizationName</td>
+                        <td>@(request.User?.FullName ?? "—")</td>
+                        <td>@(request.JobCategory?.Name ?? "—")</td>
+                        <td>@await Html.PartialAsync("_PostStatusBadge", request.Status)</td>
+                        <td class="td-date">@UiText.FormatDate(request.CreatedAt)</td>
+                        <td>
+                            <div class="table-actions">
+                                <a class="btn btn-sm btn-outline-primary" asp-area="Admin" asp-controller="EmployeeRequests" asp-action="Details" asp-route-id="@request.Id">
+                                    @Html.Raw(Icons.Get("eye"))
+                                    <span>عرض</span>
+                                </a>
+                                <a class="btn btn-sm btn-outline-primary" asp-area="Admin" asp-controller="EmployeeRequests" asp-action="Edit" asp-route-id="@request.Id">تعديل</a>
+                                @if (request.Status == PostStatus.Pending)
+                                {
+                                    <form method="post" asp-area="Admin" asp-controller="EmployeeRequests" asp-action="Approve" asp-route-id="@request.Id" data-confirm="هل أنت متأكد من الموافقة على هذا الطلب؟">
+                                        <button type="submit" class="btn btn-sm btn-outline-success">موافقة</button>
+                                    </form>
+                                    <form method="post" asp-area="Admin" asp-controller="EmployeeRequests" asp-action="Reject" asp-route-id="@request.Id" data-confirm="هل أنت متأكد من رفض هذا الطلب؟">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">رفض</button>
+                                    </form>
+                                }
+                                <form method="post" asp-area="Admin" asp-controller="EmployeeRequests" asp-action="Delete" asp-route-id="@request.Id" data-confirm="هل أنت متأكد من حذف هذا الطلب؟">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        @Html.Raw(Icons.Get("trash"))
+                                        <span>حذف</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

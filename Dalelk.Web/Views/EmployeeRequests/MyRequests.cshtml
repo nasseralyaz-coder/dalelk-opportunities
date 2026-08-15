@@ -1,0 +1,62 @@
+﻿@model List<EmployeeRequest>
+@{
+    ViewData["Title"] = "طلباتي";
+}
+<div class="action-bar">
+    <a class="btn btn-accent" asp-controller="EmployeeRequests" asp-action="Create">
+        @Html.Raw(Icons.Get("plus"))
+        <span>طلب جديد</span>
+    </a>
+</div>
+
+<div class="notice-bar">
+    @Html.Raw(Icons.Get("info"))
+    <span>عند إضافة طلب أو تعديله يخضع للمراجعة من قبل الإدارة قبل النشر العام.</span>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="empty-state">
+        <div class="empty-icon">@Html.Raw(Icons.Get("users"))</div>
+        <h3>لا توجد طلبات بعد</h3>
+        <p>أضف طلبك الأول للبحث عن الموظف المناسب.</p>
+        <a class="btn btn-primary" asp-controller="EmployeeRequests" asp-action="Create">إضافة طلب</a>
+    </div>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>العنوان</th>
+                    <th>الجهة</th>
+                    <th>المدينة</th>
+                    <th>الحالة</th>
+                    <th>تاريخ النشر</th>
+                    <th>إجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var request in Model)
+                {
+                    <tr>
+                        <td class="td-title">@request.Title</td>
+                        <td>@request.OrganizationName</td>
+                        <td>@(request.City?.Name ?? "—")</td>
+                        <td>@await Html.PartialAsync("_PostStatusBadge", request.Status)</td>
+                        <td class="td-date">@UiText.FormatDate(request.CreatedAt)</td>
+                        <td>
+                            <div class="table-actions">
+                                <a class="btn btn-sm btn-outline-primary" asp-controller="EmployeeRequests" asp-action="Edit" asp-route-id="@request.Id">تعديل</a>
+                                <form method="post" asp-controller="EmployeeRequests" asp-action="Delete" asp-route-id="@request.Id" data-confirm="هل أنت متأكد من حذف هذا الطلب؟">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">حذف</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,63 @@
+﻿@model List<JobCategory>
+@{
+    ViewData["Title"] = "التصنيفات الوظيفية";
+}
+<div class="action-bar">
+    <p class="text-muted mb-0">@Model.Count تصنيف</p>
+    <a class="btn btn-accent" asp-area="Admin" asp-controller="JobCategories" asp-action="Create">
+        @Html.Raw(Icons.Get("plus"))
+        <span>تصنيف جديد</span>
+    </a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="empty-state">
+        <div class="empty-icon">@Html.Raw(Icons.Get("tag"))</div>
+        <h3>لا توجد تصنيفات</h3>
+        <p>أضف أول تصنيف وظيفي.</p>
+    </div>
+}
+else
+{
+    <div class="table-scroll">
+        <table class="table admin-table">
+            <thead>
+                <tr>
+                    <th>الاسم</th>
+                    <th>الحالة</th>
+                    <th>إجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var category in Model)
+                {
+                    <tr>
+                        <td class="row-title">@category.Name</td>
+                        <td>
+                            @if (category.IsActive)
+                            {
+                                <span class="badge badge-success">@Html.Raw(Icons.Get("check")) <span>نشط</span></span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-muted">@Html.Raw(Icons.Get("x")) <span>متوقف</span></span>
+                            }
+                        </td>
+                        <td>
+                            <div class="table-actions">
+                                <a class="btn btn-sm btn-outline-primary" asp-area="Admin" asp-controller="JobCategories" asp-action="Edit" asp-route-id="@category.Id">تعديل</a>
+                                <form method="post" asp-area="Admin" asp-controller="JobCategories" asp-action="Delete" asp-route-id="@category.Id" data-confirm="هل أنت متأكد من حذف هذا التصنيف؟">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        @Html.Raw(Icons.Get("trash"))
+                                        <span>حذف</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
